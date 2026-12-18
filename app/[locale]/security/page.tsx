@@ -10,6 +10,7 @@ import SmartLink, {
 } from "@/components/SmartLink";
 import { alternatesForPath } from "@/lib/seo";
 import type { SecurityAcknowledgements } from "@/types/securityTypes";
+import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../lib/vunora";
 
 const SECURITY_EMAIL = "security@rockylinux.org";
 const PGP_KEY_PATH = "/security-pgp-key.asc";
@@ -50,6 +51,8 @@ export async function generateMetadata({
  * @returns The composed page.
  */
 const SecurityPage = async ({ params }: Readonly<Props>) => {
+  const { data: cmsPage } = await fetchPage("security", vunoraLocale((await params).locale));
+  const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -90,31 +93,35 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
     t("process.step5"),
   ];
 
-  return (
-    <div className="py-24 sm:py-32">
-      <div className="mx-auto max-w-3xl px-6 lg:px-8">
-        <div className="text-center">
+  const sections: VunoraSectionMap = {
+    section: (f) => (
+      /* vunora-anchor: div[0]/div[0]/div[0] */
+      <div className="text-center">
           <h1 className="text-3xl font-bold font-display tracking-tight sm:text-4xl">
-            {t("title")}
+            {f.heading_1 ?? t("title")}
           </h1>
-          <p className="mt-4 text-lg leading-8">{t("description")}</p>
+          <p className="mt-4 text-lg leading-8">{f.para_1 ?? t("description")}</p>
         </div>
-
-        <section className="mt-16">
+    ),
+    section_2: (f) => (
+      /* vunora-anchor: div[0]/div[0]/section[0] */
+      <section className="mt-16">
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            {t("reporting.title")}
+            {f.reporting_title_1 ?? t("reporting.title")}
           </h2>
           <p className="mt-4 leading-7">
             {t.rich("reporting.description", {
               link: localLink(`mailto:${SECURITY_EMAIL}`),
             })}
           </p>
-          <p className="mt-4 leading-7">{t("reporting.disclosure")}</p>
+          <p className="mt-4 leading-7">{f.reporting_disclosure_1 ?? t("reporting.disclosure")}</p>
         </section>
-
-        <section className="mt-12">
+    ),
+    section_3: (f) => (
+      /* vunora-anchor: div[0]/div[0]/section[1] */
+      <section className="mt-12">
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            {t("pgp.title")}
+            {f.pgp_title_1 ?? t("pgp.title")}
           </h2>
           <p className="mt-4 leading-7">
             {t.rich("pgp.description", {
@@ -127,15 +134,15 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
               href={PGP_KEY_PATH}
               className={LINK_CLASS}
             >
-              {t("pgp.downloadLabel")}
+              {f.pgp_download_label_1 ?? t("pgp.downloadLabel")}
             </a>
           </p>
-          <p className="mt-4 leading-7">{t("pgp.wkdLabel")}</p>
+          <p className="mt-4 leading-7">{f.pgp_wkd_label_1 ?? t("pgp.wkdLabel")}</p>
           <pre className="bg-muted mt-2 overflow-x-auto rounded px-4 py-3 text-sm">
             <code>{WKD_COMMAND}</code>
           </pre>
           <p className="mt-4 leading-7">
-            <span className="font-semibold">{t("pgp.fingerprintLabel")}</span>
+            <span className="font-semibold">{f.pgp_fingerprint_label_1 ?? t("pgp.fingerprintLabel")}</span>
           </p>
           <pre className="bg-muted mt-2 overflow-x-auto rounded px-4 py-3 text-sm">
             <code>{PGP_FINGERPRINT}</code>
@@ -146,23 +153,27 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
             })}
           </p>
         </section>
-
-        <section className="mt-12">
+    ),
+    section_4: (f) => (
+      /* vunora-anchor: div[0]/div[0]/section[2] */
+      <section className="mt-12">
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            {t("scope.title")}
+            {f.scope_title_1 ?? t("scope.title")}
           </h2>
-          <p className="mt-4 leading-7">{t("scope.description")}</p>
-          <p className="mt-4 leading-7">{t("scope.upstream")}</p>
+          <p className="mt-4 leading-7">{f.scope_description_1 ?? t("scope.description")}</p>
+          <p className="mt-4 leading-7">{f.scope_upstream_1 ?? t("scope.upstream")}</p>
           <p className="mt-4 leading-7">
             {t.rich("scope.bugs", {
               link: extLink("https://bugs.rockylinux.org"),
             })}
           </p>
         </section>
-
-        <section className="mt-12">
+    ),
+    section_5: (f) => (
+      /* vunora-anchor: div[0]/div[0]/section[3] */
+      <section className="mt-12">
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            {t("process.title")}
+            {f.process_title_1 ?? t("process.title")}
           </h2>
           <ol className="mt-4 list-decimal space-y-2 pl-6 leading-7">
             {steps.map((step) => (
@@ -170,10 +181,12 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
             ))}
           </ol>
         </section>
-
-        <section className="mt-12">
+    ),
+    section_6: (f) => (
+      /* vunora-anchor: div[0]/div[0]/section[4] */
+      <section className="mt-12">
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            {t("related.title")}
+            {f.related_title_1 ?? t("related.title")}
           </h2>
           <ul className="mt-4 space-y-4">
             {relatedLinks.map((item) => (
@@ -184,14 +197,16 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
             ))}
           </ul>
         </section>
-
-        <section className="mt-12">
+    ),
+    section_7: (f) => (
+      /* vunora-anchor: div[0]/div[0]/section[5] */
+      <section className="mt-12">
           <h2 className="text-2xl font-bold font-display tracking-tight">
-            {t("acknowledgements.title")}
+            {f.acknowledgements_title_1 ?? t("acknowledgements.title")}
           </h2>
-          <p className="mt-4 leading-7">{t("acknowledgements.description")}</p>
+          <p className="mt-4 leading-7">{f.acknowledgements_description_1 ?? t("acknowledgements.description")}</p>
           {credits.length === 0 ? (
-            <p className="mt-6 leading-7">{t("acknowledgements.empty")}</p>
+            <p className="mt-6 leading-7">{f.acknowledgements_empty_1 ?? t("acknowledgements.empty")}</p>
           ) : (
             <ul className="mt-6 space-y-6">
               {credits.map((credit) => (
@@ -226,7 +241,7 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
                     <time dateTime={credit.date}>{credit.date}</time>
                     {credit.advisory ? (
                       <SmartLink href={credit.advisory}>
-                        {t("acknowledgements.advisoryLabel")}
+                        {f.acknowledgements_advisory_label_1 ?? t("acknowledgements.advisoryLabel")}
                       </SmartLink>
                     ) : null}
                   </div>
@@ -235,6 +250,12 @@ const SecurityPage = async ({ params }: Readonly<Props>) => {
             </ul>
           )}
         </section>
+    ),
+  }
+  return (
+    <div className="py-24 sm:py-32">
+      <div className="mx-auto max-w-3xl px-6 lg:px-8">
+        <VunoraSections page={cmsPage} fields={f} sections={sections} fallback={['section', 'section_2', 'section_3', 'section_4', 'section_5', 'section_6', 'section_7']} />
       </div>
     </div>
   );

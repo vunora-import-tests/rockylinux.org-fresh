@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../lib/vunora";
 
 export async function generateMetadata({
   params,
@@ -45,20 +46,23 @@ type Props = {
 };
 
 const NewsPage = async ({ params }: Props) => {
+  const { data: cmsPage } = await fetchPage("news", vunoraLocale((await params).locale));
+  const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);
 
   const posts = await getSortedPostsData();
   const t = await getTranslations("news");
 
-  return (
-    <div className="py-24 sm:py-32">
+  const sections: VunoraSectionMap = {
+    section: (f) => (
+      /* vunora-anchor: div[0]/div[0] */
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-3xl font-bold font-display tracking-tight sm:text-4xl">
-            {t("title")}
+            {f.heading_1 ?? t("title")}
           </h2>
-          <p className="mt-2 text-lg leading-8">{t("description")}</p>
+          <p className="mt-2 text-lg leading-8">{f.para_1 ?? t("description")}</p>
         </div>
         <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-8 border-t pt-10 sm:mt-16 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
           {posts.map((post) => (
@@ -87,6 +91,11 @@ const NewsPage = async ({ params }: Props) => {
           ))}
         </div>
       </div>
+    ),
+  }
+  return (
+    <div className="py-24 sm:py-32">
+      <VunoraSections page={cmsPage} fields={f} sections={sections} fallback={['section']} />
     </div>
   );
 };

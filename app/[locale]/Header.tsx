@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 import BrandedLogo from "@/components/BrandedLogo";
@@ -10,11 +9,15 @@ import MobileNavigation from "./components/header/MobileNavigation";
 
 import type { NavigationMenuItems } from "./components/header/NavigationTypes";
 import type { Route } from "next";
+import { fetchSharedBlockServer, useSharedFields } from "../../lib/vunora";
+import { getTranslations } from "next-intl/server";
 
-export default function Header() {
-  const tGlobal = useTranslations("global");
-  const tHeader = useTranslations("header");
-  const tNav = useTranslations("header.nav");
+export default async function Header() {
+  const sb = await fetchSharedBlockServer("9b4f2e7a2007fa14");
+  const f = useSharedFields(sb.data);
+  const tGlobal = await getTranslations("global");
+  const tHeader = await getTranslations("header");
+  const tNav = await getTranslations("header.nav");
 
   const navigationTranslations: NavigationMenuItems = {
     newsName: tNav("newsName"),
@@ -53,7 +56,7 @@ export default function Header() {
     <header>
       <nav
         className="max-w-7xl mx-auto flex items-center justify-between py-6 px-2 lg:px-0"
-        aria-label="Global"
+        aria-label={f.nav_aria_label_1 ?? 'Global'}
       >
         <div className="flex lg:flex-1">
           <Link

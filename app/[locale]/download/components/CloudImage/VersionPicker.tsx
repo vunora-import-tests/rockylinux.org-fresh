@@ -10,6 +10,8 @@ import {
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import VersionContent from "./VersionContent";
+import { fetchPageClient, useFields, readVunoraVisitorId, vunoraLocale } from "../../../../../lib/vunora";
+import { useLocale } from "next-intl";
 
 interface DownloadOption {
   label: string;
@@ -35,6 +37,8 @@ interface DownloadCardProps {
 }
 
 const VersionPicker: React.FC<DownloadCardProps> = ({ versions }) => {
+  const { data: cmsPage } = fetchPageClient("download", { locale: vunoraLocale(useLocale()), visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const t = useTranslations("download");
   const [selectedVersion, setSelectedVersion] = useState(
     versions[0]?.versionId || "rocky-10"
@@ -45,7 +49,7 @@ const VersionPicker: React.FC<DownloadCardProps> = ({ versions }) => {
       {/* Mobile Version Selector and Content */}
       <div className="sm:hidden">
         <div className="flex flex-col gap-2 mb-4">
-          <span className="text-sm">{t("selectVersion")}</span>
+          <span className="text-sm">{f.version_picker_text_1 ?? t("selectVersion")}</span>
           <Select
             value={selectedVersion}
             onValueChange={setSelectedVersion}
@@ -92,7 +96,7 @@ const VersionPicker: React.FC<DownloadCardProps> = ({ versions }) => {
       {/* Desktop Version Tabs */}
       <div className="hidden sm:block">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-sm">{t("selectVersion")}</span>
+          <span className="text-sm">{f.version_picker_text_2 ?? t("selectVersion")}</span>
         </div>
         <Tabs
           value={selectedVersion}

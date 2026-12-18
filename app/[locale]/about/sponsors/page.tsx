@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { alternatesForPath } from "@/lib/seo";
+import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../../lib/vunora";
 
 export async function generateMetadata({
   params,
@@ -26,6 +27,8 @@ type Props = {
 };
 
 const SponsorsPage = async ({ params }: Props) => {
+  const { data: cmsPage } = await fetchPage("sponsors", vunoraLocale((await params).locale));
+  const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -38,17 +41,18 @@ const SponsorsPage = async ({ params }: Props) => {
 
   const t = await getTranslations("sponsors");
 
-  return (
-    <>
+  const sections: VunoraSectionMap = {
+    section: (f) => (
+      /* vunora-anchor: fragment[0]/div[0] */
       <div className="py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold font-display tracking-tight sm:text-4xl">
-              {t("title")}
+              {f.heading_1 ?? t("title")}
             </h2>
-            <p className="mt-2 text-lg leading-8">{t("description")}</p>
-            <a href="https://www.resf.org/become-sponsor">
-              <Button className="mt-4 p-5">{t("learnMore")}</Button>
+            <p className="mt-2 text-lg leading-8">{f.para_1 ?? t("description")}</p>
+            <a href={f.link_href_1 ?? 'https://www.resf.org/become-sponsor'}>
+              <Button className="mt-4 p-5">{f.button_label_1 ?? t("learnMore")}</Button>
             </a>
           </div>
           <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-8 border-t pt-10 sm:mt-16 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
@@ -80,7 +84,7 @@ const SponsorsPage = async ({ params }: Props) => {
                       <p className="text-xl font-semibold">{sponsor.name}</p>
                       <div>
                         {sponsor.founding && (
-                          <Badge>{t("foundingSponsor")}</Badge>
+                          <Badge>{f.text_1 ?? t("foundingSponsor")}</Badge>
                         )}
                       </div>
                     </span>
@@ -112,6 +116,11 @@ const SponsorsPage = async ({ params }: Props) => {
           </div>
         </div>
       </div>
+    ),
+  }
+  return (
+    <>
+      <VunoraSections page={cmsPage} fields={f} sections={sections} fallback={['section']} />
     </>
   );
 };
