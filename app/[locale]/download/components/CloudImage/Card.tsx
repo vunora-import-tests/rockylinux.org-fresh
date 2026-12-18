@@ -26,6 +26,8 @@ import { CloudImage, Columns } from "./Table/Columns";
 import { DataTable } from "./Table/DataTable";
 import cloudImages from "@/data/cloud-images.json";
 import { cn } from "@/lib/utils";
+import { fetchPageClient, useFields, readVunoraVisitorId, vunoraLocale } from "../../../../../lib/vunora";
+import { useLocale } from "next-intl";
 
 interface DownloadOption {
   label: string;
@@ -71,6 +73,8 @@ const CloudImageCard: React.FC<CloudImageCardProps> = ({
   titleTooltipButtonLink,
   versions,
 }) => {
+  const { data: cmsPage } = fetchPageClient("download", { locale: vunoraLocale(useLocale()), visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const data = getData();
 
   const t = useTranslations("download");
@@ -122,7 +126,7 @@ const CloudImageCard: React.FC<CloudImageCardProps> = ({
         {hasCloudImages && (
           <>
             <h3 className="text-lg font-display font-bold">
-              {t("cards.cloudImages.genericCloud")}
+              {f.card_cards_cloud_images_generic_cloud_1 ?? t("cards.cloudImages.genericCloud")}
             </h3>
             <Tabs defaultValue="rocky-10">
               <VersionPicker versions={versions} />
@@ -132,7 +136,7 @@ const CloudImageCard: React.FC<CloudImageCardProps> = ({
         )}
         <div className={cn(hasCloudImages ? "mt-8" : "")}>
           <h3 className="text-lg font-display font-bold mb-4">
-            {t("cards.cloudImages.cloudProviders.title")}
+            {f.card_cards_cloud_images_cloud_providers_title_1 ?? t("cards.cloudImages.cloudProviders.title")}
           </h3>
 
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
@@ -143,16 +147,16 @@ const CloudImageCard: React.FC<CloudImageCardProps> = ({
                     buttonVariants({ variant: "default" }) + " w-full sm:w-auto"
                   }
                 >
-                  {t("cards.cloudImages.cloudProviders.aws.name")}
+                  {f.card_cards_cloud_images_cloud_providers_aws_name_1 ?? t("cards.cloudImages.cloudProviders.aws.name")}
                 </span>
               </DrawerTrigger>
               <DrawerContent className="px-10 pb-10 max-w-7xl mx-auto">
                 <DrawerHeader className="flex items-center justify-between">
                   <p className="font-display font-bold text-xl">
-                    {t("cards.cloudImages.cloudProviders.aws.drawerTitle")}
+                    {f.card_cards_cloud_images_cloud_providers_aws_drawer_title_1 ?? t("cards.cloudImages.cloudProviders.aws.drawerTitle")}
                   </p>
                   <DrawerClose>
-                    <Button variant="outline">{tGlobal("close")}</Button>
+                    <Button variant="outline">{f.card_button_label_1 ?? tGlobal("close")}</Button>
                   </DrawerClose>
                 </DrawerHeader>
                 <DataTable
@@ -166,7 +170,7 @@ const CloudImageCard: React.FC<CloudImageCardProps> = ({
               className="w-full sm:w-auto"
             >
               <Button className="w-full sm:w-auto">
-                {t("cards.cloudImages.cloudProviders.googleCloud")}
+                {f.card_cards_cloud_images_cloud_providers_google_cloud_1 ?? t("cards.cloudImages.cloudProviders.googleCloud")}
               </Button>
             </SmartLink>
             <SmartLink
@@ -174,7 +178,7 @@ const CloudImageCard: React.FC<CloudImageCardProps> = ({
               className="w-full sm:w-auto"
             >
               <Button className="w-full sm:w-auto">
-                {t("cards.cloudImages.cloudProviders.azure")}
+                {f.card_cards_cloud_images_cloud_providers_azure_1 ?? t("cards.cloudImages.cloudProviders.azure")}
               </Button>
             </SmartLink>
           </div>

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { GlobeIcon } from "@radix-ui/react-icons";
 import { availableLanguages as allLocales } from "@/config/i18nProperties";
+import { fetchSharedBlock, useSharedFields, vunoraLocale } from "../lib/vunora";
 
 type LanguagePickerProps = {
   availableLanguages: string[];
@@ -61,6 +62,8 @@ function getDisplayName(locale: string): string {
 export default function LanguagePicker({
   availableLanguages,
 }: LanguagePickerProps) {
+  const sb = fetchSharedBlock("dd8cafa1ec50c483", { locale: vunoraLocale(useLocale()) });
+  const f = useSharedFields(sb.data);
   const locale = useLocale();
   const t = useTranslations("global");
   const pathname = usePathname();
@@ -98,10 +101,10 @@ export default function LanguagePicker({
     >
       <SelectTrigger
         className="w-[180px]"
-        aria-label={t("selectLanguage")}
+        aria-label={f.text_1 ?? t("selectLanguage")}
       >
         <GlobeIcon className="mr-2 h-4 w-4" />
-        <SelectValue placeholder={t("selectLanguage")} />
+        <SelectValue placeholder={f.text_1 ?? t("selectLanguage")} />
       </SelectTrigger>
       <SelectContent>
         {sortedLanguages.map((lang) => (

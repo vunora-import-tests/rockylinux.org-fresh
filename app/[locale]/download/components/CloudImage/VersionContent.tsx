@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/tooltip";
 import { InfoCircledIcon } from "@radix-ui/react-icons";
 import { useTranslations } from "next-intl";
+import { fetchPageClient, useFields, readVunoraVisitorId, vunoraLocale } from "../../../../../lib/vunora";
+import { useLocale } from "next-intl";
 
 interface DownloadOption {
   label: string;
@@ -32,6 +34,8 @@ const VersionContent: React.FC<VersionContentProps> = ({
   downloadOptions,
   links,
 }) => {
+  const { data: cmsPage } = fetchPageClient("download", { locale: vunoraLocale(useLocale()), visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const t = useTranslations("download");
 
   return (
@@ -48,13 +52,13 @@ const VersionContent: React.FC<VersionContentProps> = ({
           </div>
           <TooltipContent className="max-w-[300px]">
             <p className="text-sm">
-              {t("plannedEol")} {plannedEol}
+              {f.version_content_para_1 ?? t("plannedEol")} {plannedEol}
             </p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
       <span className="sm:hidden text-sm text-muted-foreground">
-        {t("plannedEol")} {plannedEol}
+        {f.version_content_text_1 ?? t("plannedEol")} {plannedEol}
       </span>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         {downloadOptions.map((option, optIndex) => (

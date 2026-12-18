@@ -20,6 +20,7 @@ import type { Metadata } from "next";
 import PlausibleProvider from "next-plausible";
 import type { Locale } from "@/types/i18nTypes";
 import { alternatesForPath } from "@/lib/seo";
+import { VunoraSiteCode } from "../vunora-site-code";
 
 export async function generateMetadata({
   params,
@@ -86,7 +87,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang={locale}
+      lang={locale} dir={["ar-sa", "fa-ir", "he-il", "ar", "ae", "dv", "fa", "he", "ks", "ps", "sd", "ug", "ur", "yi"].includes(String(locale).toLowerCase().replace(/_/g, "-")) ? "rtl" : "ltr"}
       suppressHydrationWarning
     >
       <head>
@@ -110,6 +111,7 @@ export default async function RootLayout({
           fontDisplay.variable
         )}
       >
+        <VunoraSiteCode slot="head" />
         <NextIntlClientProvider
           locale={locale}
           messages={messages}
@@ -124,6 +126,7 @@ export default async function RootLayout({
             <Footer />
           </ThemeProvider>
         </NextIntlClientProvider>
+        <VunoraSiteCode slot="body-end" />
       </body>
     </html>
   );

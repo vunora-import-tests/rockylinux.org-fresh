@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import { CheckCircledIcon, TimerIcon } from "@radix-ui/react-icons";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -8,6 +7,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import releaseData from "@/data/release-tracker.json";
+import { fetchPage, readFields, vunoraLocale } from "../../lib/vunora";
+import { getLocale, getTranslations } from "next-intl/server";
 
 const STAGES = [
   "upstream",
@@ -61,8 +62,10 @@ function getStageIndex(stage: Stage): number {
   return STAGES.indexOf(stage);
 }
 
-const ReleaseTracker = () => {
-  const t = useTranslations("home.releaseTracker");
+const ReleaseTracker = async () => {
+  const { data: cmsPage } = await fetchPage("home", vunoraLocale(await getLocale()));
+  const f = readFields(cmsPage);
+  const t = await getTranslations("home.releaseTracker");
 
   const releases = releaseData as Release[];
 
@@ -77,9 +80,9 @@ const ReleaseTracker = () => {
             id="releases"
             className="text-3xl font-bold font-display tracking-tight sm:text-4xl"
           >
-            {t("title")}
+            {f.release_tracker_heading_1 ?? t("title")}
           </h2>
-          <p className="mt-2 text-lg leading-8">{t("description")}</p>
+          <p className="mt-2 text-lg leading-8">{f.release_tracker_para_1 ?? t("description")}</p>
         </div>
         <div className="pt-10 sm:pt-16 space-y-4">
           {releases.map((release) => {

@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { fetchPageClient, useFields, readVunoraVisitorId, vunoraLocale } from "../../../../../../lib/vunora";
+import { useLocale } from "next-intl";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -50,6 +52,8 @@ export function DataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
+  const { data: cmsPage } = fetchPageClient("download", { locale: vunoraLocale(useLocale()), visitorId: readVunoraVisitorId() });
+  const f = useFields(cmsPage);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   );
@@ -84,15 +88,15 @@ export function DataTable<TData, TValue>({
     }
   }, [table]);
 
-  const noResultsText = "No results.";
-  const previousText = "Previous";
-  const nextText = "Next";
+  const noResultsText = (f.data_table_text_1 ?? 'No results.');
+  const previousText = (f.data_table_button_label_1 ?? 'Previous');
+  const nextText = (f.data_table_button_label_2 ?? 'Next');
 
   return (
     <div>
       <div className="flex items-center py-4">
         <Input
-          placeholder="Search..."
+          placeholder={f.data_table_input_placeholder_1 ?? 'Search...'}
           value={globalFilter ?? ""}
           onChange={(event) => setGlobalFilter(event.target.value)}
           className="max-w-sm"

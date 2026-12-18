@@ -4,6 +4,7 @@ import Image from "next/image";
 import { extLink } from "@/components/SmartLink";
 import type { Metadata } from "next";
 import { alternatesForPath } from "@/lib/seo";
+import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../lib/vunora";
 
 export async function generateMetadata({
   params,
@@ -23,21 +24,24 @@ type Props = {
 };
 
 const AboutPage = async ({ params }: Props) => {
+  const { data: cmsPage } = await fetchPage("about", vunoraLocale((await params).locale));
+  const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);
 
   const t = await getTranslations("about");
 
-  return (
-    <>
+  const sections: VunoraSectionMap = {
+    section: (f) => (
+      /* vunora-anchor: fragment[0]/div[0] */
       <div className="relative isolate overflow-hidden py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-2 lg:px-0">
           <div className="mx-auto max-w-2xl lg:mx-0">
             <p className="text-lg font-semibold leading-8 tracking-tight text-primary uppercase font-display">
-              {t("headings.subTitle")}
+              {f.headings_sub_title_1 ?? t("headings.subTitle")}
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl font-display">
-              {t("headings.title")}
+              {f.headings_title_1 ?? t("headings.title")}
             </h1>
             <p className="mt-6 text-xl leading-8">
               {t.rich("intro", {
@@ -72,31 +76,31 @@ const AboutPage = async ({ params }: Props) => {
               </svg>
               <figure className="border-l border-primary pl-8">
                 <blockquote className="text-xl font-semibold leading-8 tracking-tight font-display">
-                  <p>{t("quote.quote")}</p>
+                  <p>{f.quote_quote_1 ?? t("quote.quote")}</p>
                 </blockquote>
                 <figcaption className="mt-8 flex gap-x-4">
                   <Image
-                    src="/images/gmk.jpg"
-                    alt="Profile Photo of Gregory Kurtzer"
+                    src={f.image_src_1 ?? '/images/gmk.jpg'}
+                    alt={f.image_alt_1 ?? 'Profile Photo of Gregory Kurtzer'}
                     className="mt-1 h-10 w-10 flex-none rounded-full bg-gray-50"
                     height={200}
                     width={200}
                   />
                   <div className="text-sm leading-6">
                     <div className="font-semibold font-display">
-                      {t("quote.author")}
+                      {f.quote_author_1 ?? t("quote.author")}
                     </div>
                     <div className="text-foreground/80 font-display">
-                      {t("quote.role")}
+                      {f.quote_role_1 ?? t("quote.role")}
                     </div>
                   </div>
                 </figcaption>
               </figure>
             </div>
             <div className="max-w-xl text-base leading-7 lg:col-span-7">
-              <p>{t("releaseInfo")}</p>
+              <p>{f.para_1 ?? t("releaseInfo")}</p>
               <h2 className="mt-16 text-2xl font-bold tracking-tight font-display">
-                {t("organizationInfo.title")}
+                {f.organization_info_title_1 ?? t("organizationInfo.title")}
               </h2>
               <p className="mt-6">
                 {t.rich("organizationInfo.info", {
@@ -107,7 +111,15 @@ const AboutPage = async ({ params }: Props) => {
           </div>
         </div>
       </div>
+    ),
+    logo_cloud: (f) => (
+      /* vunora-anchor: fragment[0]/logocloud[0] */
       <LogoCloud />
+    ),
+  }
+  return (
+    <>
+      <VunoraSections page={cmsPage} fields={f} sections={sections} fallback={['section', 'logo_cloud']} />
     </>
   );
 };

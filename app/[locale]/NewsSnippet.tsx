@@ -12,8 +12,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Route } from "next";
+import { fetchPage, readFields, vunoraLocale } from "../../lib/vunora";
+import { getLocale } from "next-intl/server";
 
 const NewsSnippet = async () => {
+  const { data: cmsPage } = await fetchPage("home", vunoraLocale(await getLocale()));
+  const f = readFields(cmsPage);
   const posts = await getSortedPostsData(6);
   const t = await getTranslations("home.news");
 
@@ -28,9 +32,9 @@ const NewsSnippet = async () => {
             id="news-title"
             className="text-3xl font-bold font-display tracking-tight sm:text-4xl"
           >
-            {t("title")}
+            {f.news_snippet_heading_1 ?? t("title")}
           </h2>
-          <p className="mt-2 text-lg leading-8">{t("description")}</p>
+          <p className="mt-2 text-lg leading-8">{f.news_snippet_para_1 ?? t("description")}</p>
         </div>
         <div className="mx-auto grid max-w-2xl grid-cols-1 gap-8 pt-10 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
           {posts.map((post) => (
