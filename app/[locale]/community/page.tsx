@@ -5,6 +5,7 @@ import Quiz from "./components/Quiz";
 import { QuizInterests } from "./components/QuizInterestTypes";
 import { alternatesForPath } from "@/lib/seo";
 import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../lib/vunora";
+import { cookies } from "next/headers";
 
 const MATTERMOST = "https://chat.rockylinux.org/";
 
@@ -27,7 +28,7 @@ type Props = {
 };
 
 const CommunityPage = async ({ params }: Props) => {
-  const { data: cmsPage } = await fetchPage("community", vunoraLocale((await params).locale));
+  const { data: cmsPage } = await fetchPage("community", vunoraLocale((await params).locale), ((await cookies()).get('vunora_visitor_id') ?? (await cookies()).get('supercms_visitor_id'))?.value);
   const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);

@@ -3854,27 +3854,5 @@ export function vunoraLocale(
 // language (a literal in its code). A language with no row of its own for one
 // reads the default language's row, so an edit there reaches it.
 vunoraFollowDefault.locale = "en"
-vunoraFollowDefault.pages = {"about":["image_src_1","image_alt_1"],"sponsors":["link_href_1"],"shop":["text_1","text_2","text_3","text_4","text_5","text_6"],"download":["columns_button_label_1","columns_button_label_2","columns_button_label_3","columns_object_header_1","columns_button_label_4","data_table_text_1","data_table_button_label_1","data_table_button_label_2","data_table_input_placeholder_1"],"home":["hero_image_src_1","hero_image_alt_1"]}
+vunoraFollowDefault.pages = {"about":["image_src_1","image_alt_1"],"sponsors":["link_href_1"],"shop":["text_1","text_2","text_3","text_4","text_5","text_6"],"download":["columns_button_label_1","columns_button_label_2","columns_button_label_3","columns_object_header_1","columns_button_label_4","data_table_text_1","data_table_button_label_1","data_table_button_label_2","data_table_input_placeholder_1"]}
 vunoraFollowDefault.blocks = {"9b4f2e7a2007fa14":["nav_aria_label_1"]}
-
-// The site's next-intl words (the "Site text" block), registered for click-to-edit in a preview only.
-const VUNORA_SITE_DICTIONARY_KEY = "4df9706e51bc8a3a"
-let vunoraSiteDictionaryRead = ''
-function vunoraRegisterSiteDictionary(): void {
-  if (!isVunoraPreview() || !API_URL || !WEBSITE_ID) return
-  const url =
-    `${API_URL}/api/vunora/shared-block?websiteId=${encodeURIComponent(WEBSITE_ID)}&key=${encodeURIComponent(VUNORA_SITE_DICTIONARY_KEY)}` + '&locale=' + encodeURIComponent(vunoraLocale(document.documentElement.lang))
-  if (url === vunoraSiteDictionaryRead) return
-  vunoraSiteDictionaryRead = url
-  vunoraReadJson<VunoraSharedBlock>(url).then(
-    (block) => { if (url === vunoraSiteDictionaryRead) __vunoraRegisterSharedFieldMap(block) },
-    () => { if (url === vunoraSiteDictionaryRead) vunoraSiteDictionaryRead = '' },
-  )
-}
-if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vunoraRegisterSiteDictionary, { once: true })
-  else vunoraRegisterSiteDictionary()
-  if (isVunoraPreview() && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(vunoraRegisterSiteDictionary).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
-  }
-}

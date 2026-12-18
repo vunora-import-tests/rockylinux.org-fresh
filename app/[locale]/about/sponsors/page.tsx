@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { alternatesForPath } from "@/lib/seo";
 import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../../lib/vunora";
+import { cookies } from "next/headers";
 
 export async function generateMetadata({
   params,
@@ -27,7 +28,7 @@ type Props = {
 };
 
 const SponsorsPage = async ({ params }: Props) => {
-  const { data: cmsPage } = await fetchPage("sponsors", vunoraLocale((await params).locale));
+  const { data: cmsPage } = await fetchPage("sponsors", vunoraLocale((await params).locale), ((await cookies()).get('vunora_visitor_id') ?? (await cookies()).get('supercms_visitor_id'))?.value);
   const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);
