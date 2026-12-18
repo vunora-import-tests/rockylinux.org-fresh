@@ -11,6 +11,7 @@ import SmartLink, {
 import { alternatesForPath } from "@/lib/seo";
 import type { SecurityAcknowledgements } from "@/types/securityTypes";
 import { fetchPage, readFields, vunoraLocale, VunoraSections, type VunoraSectionMap } from "../../../lib/vunora";
+import { cookies } from "next/headers";
 
 const SECURITY_EMAIL = "security@rockylinux.org";
 const PGP_KEY_PATH = "/security-pgp-key.asc";
@@ -51,7 +52,7 @@ export async function generateMetadata({
  * @returns The composed page.
  */
 const SecurityPage = async ({ params }: Readonly<Props>) => {
-  const { data: cmsPage } = await fetchPage("security", vunoraLocale((await params).locale));
+  const { data: cmsPage } = await fetchPage("security", vunoraLocale((await params).locale), ((await cookies()).get('vunora_visitor_id') ?? (await cookies()).get('supercms_visitor_id'))?.value);
   const f = readFields(cmsPage);
   const { locale } = await params;
   setRequestLocale(locale);
