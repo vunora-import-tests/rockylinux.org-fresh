@@ -68,6 +68,10 @@ export async function POST(req: Request) {
     ...(typeof body.tag === 'string' ? [body.tag] : []),
   ].filter((t): t is string => typeof t === 'string' && t.length > 0)
 
+  if (paths.length || explicitTags.length) {
+    const runtime = globalThis as typeof globalThis & { __vunoraRevalidation?: object }
+    runtime.__vunoraRevalidation = {}
+  }
   let tagCount = 0
   for (const p of paths) {
     revalidatePath(p)
